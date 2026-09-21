@@ -9,6 +9,12 @@ endif()
 # Enable thread manager features for all tests
 set(WAMR_BUILD_THREAD_MGR 1)
 
+# The cases below are built with WASM_ENABLE_SHARED_MEMORY=1, so set the cmake
+# option as well: it is what decides whether wasm_shared_memory.c is part of
+# WAMR_RUNTIME_LIB_SOURCE, and leaving it at 0 makes the targets fail to link
+# with undefined references to g_shared_memory_lock and friends.
+set(WAMR_BUILD_SHARED_MEMORY 1)
+
 # Include common unit test configuration
 include(../../unit_common.cmake)
 
@@ -98,14 +104,12 @@ target_compile_definitions(thread_mgr_add_25_step_2 PRIVATE
     WASM_ENABLE_THREAD_MGR=1
     WASM_ENABLE_INTERP=1
     WASM_ENABLE_LIB_PTHREAD=1
-    WASM_ENABLE_SHARED_MEMORY=1
 )
 
 target_compile_definitions(thread_mgr_add_25_step_3 PRIVATE
     WASM_ENABLE_THREAD_MGR=1
     WASM_ENABLE_INTERP=1
     WASM_ENABLE_LIB_PTHREAD=1
-    WASM_ENABLE_SHARED_MEMORY=1
 )
 
 # Enhanced test with MODULE_INST_CONTEXT support for wasm_cluster_set_context coverage
