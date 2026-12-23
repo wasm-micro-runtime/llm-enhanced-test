@@ -2223,16 +2223,14 @@ TEST_F(EnhancedWasmRuntimeCommonTest, DumpExecEnvMemConsumption_MockExecEnv_Outp
 }
 
 /******
- * Test Case: DumpExecEnvMemConsumption_WithBlockAddrCache_ShowsCacheSize
- * Source: core/iwasm/common/wasm_runtime_common.c:1961-1974
- * Target Lines: 1969-1972 (conditional block addr cache output)
- * Functional Purpose: Tests wasm_runtime_dump_exec_env_mem_consumption() under
- *                     WASM_ENABLE_INTERP && !WASM_ENABLE_FAST_INTERP conditions
- *                     to verify block address cache size reporting.
+ * Test Case: DumpExecEnvMemConsumption_NoBlockAddrCache
+ * Source: core/iwasm/common/wasm_runtime_common.c
+ * Functional Purpose: Tests wasm_runtime_dump_exec_env_mem_consumption() does
+ *                     not report a block address cache. The block addresses
+ *                     are recorded per function when loading, not per exec env.
  * Call Path: Direct API call to wasm_runtime_dump_exec_env_mem_consumption()
- * Coverage Goal: Exercise conditional compilation branch for block addr cache
  ******/
-TEST_F(EnhancedWasmRuntimeCommonTest, DumpExecEnvMemConsumption_WithBlockAddrCache_ShowsCacheSize) {
+TEST_F(EnhancedWasmRuntimeCommonTest, DumpExecEnvMemConsumption_NoBlockAddrCache) {
     // Create a mock execution environment
     WASMExecEnv mock_exec_env;
     memset(&mock_exec_env, 0, sizeof(mock_exec_env));
@@ -2251,15 +2249,7 @@ TEST_F(EnhancedWasmRuntimeCommonTest, DumpExecEnvMemConsumption_WithBlockAddrCac
     ASSERT_TRUE(output.find("Exec env memory consumption") != std::string::npos);
     ASSERT_TRUE(output.find("exec env struct size") != std::string::npos);
     ASSERT_TRUE(output.find("stack size") != std::string::npos);
-
-#if WASM_ENABLE_INTERP != 0 && WASM_ENABLE_FAST_INTERP == 0
-    // If conditions are met, should show block addr cache size (lines 1969-1972)
-    ASSERT_TRUE(output.find("block addr cache size") != std::string::npos);
-#else
-    // If conditions not met, block addr cache line should not appear
-    // This exercises the conditional compilation path
-    ASSERT_TRUE(output.find("stack size") != std::string::npos);
-#endif
+    ASSERT_TRUE(output.find("block addr cache size") == std::string::npos);
 }
 
 /******
